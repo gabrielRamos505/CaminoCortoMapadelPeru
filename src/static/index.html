@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa del Perú - Ruta Óptima (Dijkstra)</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; display: flex; flex-direction: column; height: 100vh; }
+        header { background: #d32f2f; color: white; padding: 1rem; text-align: center; }
+        main { display: flex; flex: 1; overflow: hidden; }
+        #sidebar { width: 300px; padding: 1rem; background: #f5f5f5; border-right: 1px solid #ddd; overflow-y: auto; }
+        #map { flex: 1; }
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: bold; }
+        select, button { width: 100%; padding: 0.5rem; border-radius: 4px; border: 1px solid #ccc; }
+        button { background: #d32f2f; color: white; border: none; cursor: pointer; font-weight: bold; margin-top: 1rem; }
+        button:hover { background: #b71c1c; }
+        #results { margin-top: 1.5rem; padding: 1rem; background: white; border: 1px solid #ddd; border-radius: 4px; display: none; }
+        .route-step { margin-bottom: 0.5rem; padding-left: 1rem; border-left: 2px solid #d32f2f; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Ruta Óptima entre Departamentos del Perú</h1>
+    </header>
+    <main>
+        <div id="sidebar">
+            <div class="form-group">
+                <label for="start">Departamento de Inicio:</label>
+                <select id="start"></select>
+            </div>
+            <div class="form-group">
+                <label for="end">Departamento de Destino:</label>
+                <select id="end"></select>
+            </div>
+            <button id="calculate">Calcular Ruta (Dijkstra)</button>
+            
+            <div id="results">
+                <h3>Resultado:</h3>
+                <p><strong>Distancia Total:</strong> <span id="distance"></span> km</p>
+                <div id="path-list"></div>
+            </div>
+        </div>
+        <div id="map"></div>
+    </main>
+
+    <script>
+        let map;
+        let routeLayer = null;
+        let markers = [];
+        let geometryLib = null;
+
+        async function initApp() {
+            // Carga asíncrona de librerías usando el nuevo estándar
+            const { Map } = await google.maps.importLibrary("maps");
+            geometryLib = await google.maps.importLibrary("geometry");
+
+            map = new Map(document.getElementById('map'), {
+                center: { lat: -9.19, lng: -75.0152 },
+                zoom: 6,
+                mapId: 'DEMO_MAP_ID' // Recomendado por Google para marcadores avanzados y nuevas APIs
+            });
+            
+            loadDepartamentos();
+        }
+
+        async function loadDepartamentos() {
+            const response = await fetch('/api/route/departamentos');
+            const departamentos = await response.json();
+            const startSelect = document.getElementById('start');
+            const endSelect = document.getElementById('end');
+
+            Object.keys(departamentos).sort().forEach(dept => {
+                const option1 = new Option(dept, dept);
+                const option2 = new Option(dept, dept);
+                startSelect.add(option1);
+                endSelect.add(option2);
+            });
+        }
+
+        document.getElementById('calculate').addEventListener('click', async () => {
+            const start = document.getElementById('start').value;
+            const end = document.getElementById('end').value;
+
+            const response = await fetch('/api/route/dijkstra', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ start, end })
+            });
+
+            const data = await response.json();
+            if (data.error) {
+                alert(data.error);
+                return;
+            }
+
+            // Limpiar mapa
+            if (routeLayer) {
+                routeLayer.setMap(null);
+            }
+            markers.forEach(m => m.setMap(null));
+            markers = [];
+
+            // Ajustar vista inicial a los nodos
+            const bounds = new google.maps.LatLngBounds();
+            data.coordinates.forEach(c => bounds.extend({ lat: c.lat, lng: c.lon }));
+            map.fitBounds(bounds);
+
+            // Migración a Routes API usando fetch para reemplazar DirectionsService obsoleto
+            const requestBody = {
+                origin: { location: { latLng: { latitude: data.coordinates[0].lat, longitude: data.coordinates[0].lon } } },
+                destination: { location: { latLng: { latitude: data.coordinates[data.coordinates.length - 1].lat, longitude: data.coordinates[data.coordinates.length - 1].lon } } },
+                intermediates: data.coordinates.slice(1, -1).map(c => ({ location: { latLng: { latitude: c.lat, longitude: c.lon } } })).slice(0, 25), // Límite de la API
+                travelMode: 'DRIVE'
+            };
+
+            try {
+                const routes_response = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Goog-Api-Key': 'AIzaSyDY8Gbdxg03Bh604ZB-IdrrZtQLMeFTOPU',
+                        'X-Goog-FieldMask': 'routes.polyline.encodedPolyline'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                const route_data = await routes_response.json();
+                
+                if (route_data.routes && route_data.routes.length > 0) {
+                    const encodedPolyline = route_data.routes[0].polyline.encodedPolyline;
+                    const path = geometryLib.encoding.decodePath(encodedPolyline);
+                    
+                    routeLayer = new google.maps.Polyline({
+                        path: path,
+                        geodesic: true,
+                        strokeColor: '#FF0000',
+                        strokeOpacity: 1.0,
+                        strokeWeight: 5
+                    });
+                    routeLayer.setMap(map);
+                } else {
+                    throw new Error("No se devolvió ruta");
+                }
+            } catch (err) {
+                console.warn('Routes API falló (¿está habilitada en Cloud Console?). Dibujando línea directa. Error:', err);
+                const pathCoords = data.coordinates.map(c => ({ lat: c.lat, lng: c.lon }));
+                routeLayer = new google.maps.Polyline({
+                    path: pathCoords,
+                    geodesic: true,
+                    strokeColor: '#FF0000',
+                    strokeOpacity: 1.0,
+                    strokeWeight: 5
+                });
+                routeLayer.setMap(map);
+            }
+
+            // Agregar marcadores (Migrado de InfoWindow antigua a simple para evitar overrides si usa Advanced)
+            const infoWindow = new google.maps.InfoWindow();
+            data.coordinates.forEach((c, i) => {
+                const marker = new google.maps.Marker({
+                    position: { lat: c.lat, lng: c.lon },
+                    map: map,
+                    title: c.name
+                });
+                
+                const content = `<b>${c.name}</b>${i === 0 ? ' (Inicio)' : i === data.coordinates.length - 1 ? ' (Destino)' : ''}`;
+                marker.addListener("click", () => {
+                    infoWindow.setContent(content);
+                    infoWindow.open(map, marker);
+                });
+                
+                markers.push(marker);
+            });
+
+            // Mostrar resultados
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('distance').textContent = data.distance;
+            const pathList = document.getElementById('path-list');
+            pathList.innerHTML = '<strong>Ruta:</strong><br>';
+            data.path.forEach((p, i) => {
+                const step = document.createElement('div');
+                step.className = 'route-step';
+                step.textContent = `${i + 1}. ${p}`;
+                pathList.appendChild(step);
+            });
+        });
+    </script>
+    <script>
+      (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({
+        key: "AIzaSyDY8Gbdxg03Bh604ZB-IdrrZtQLMeFTOPU",
+        v: "weekly"
+      });
+      initApp();
+    </script>
+</body>
+</html>

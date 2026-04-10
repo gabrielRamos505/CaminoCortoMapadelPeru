@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+env.bak/
+venv.bak/
+
+# sqlite database
+*.db
+*.sqlite3
+
+# Error logs
+departamentos_cache.json
+*.log

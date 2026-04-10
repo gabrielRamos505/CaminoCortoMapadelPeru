@@ -1,0 +1,280 @@
+{
+    "departamentos": {
+        "Amazonas": {
+            "lat": -5.0,
+            "lon": -78.0
+        },
+        "Ancash": {
+            "lat": -9.5,
+            "lon": -77.75
+        },
+        "Apurimac": {
+            "lat": -13.5913425,
+            "lon": -72.4901737
+        },
+        "Arequipa": {
+            "lat": -16.3988667,
+            "lon": -71.5369607
+        },
+        "Ayacucho": {
+            "lat": -14.0,
+            "lon": -74.0
+        },
+        "Cajamarca": {
+            "lat": -6.25,
+            "lon": -78.833333
+        },
+        "Callao": {
+            "lat": -12.0864633,
+            "lon": -77.2234463
+        },
+        "Cusco": {
+            "lat": -13.5170887,
+            "lon": -71.9785356
+        },
+        "Huancavelica": {
+            "lat": -13.0,
+            "lon": -75.0
+        },
+        "Huanuco": {
+            "lat": -9.5,
+            "lon": -75.833333
+        },
+        "Ica": {
+            "lat": -14.3325,
+            "lon": -75.499722
+        },
+        "Junin": {
+            "lat": -11.5,
+            "lon": -75.0
+        },
+        "La Libertad": {
+            "lat": -8.0,
+            "lon": -78.5
+        },
+        "Lambayeque": {
+            "lat": -6.333333,
+            "lon": -80.0
+        },
+        "Lima": {
+            "lat": -12.0459808,
+            "lon": -77.0305912
+        },
+        "Loreto": {
+            "lat": -5.0,
+            "lon": -75.0
+        },
+        "Madre de Dios": {
+            "lat": -12.0,
+            "lon": -70.25
+        },
+        "Moquegua": {
+            "lat": -16.833333,
+            "lon": -70.916667
+        },
+        "Pasco": {
+            "lat": -10.5,
+            "lon": -75.25
+        },
+        "Piura": {
+            "lat": -5.0,
+            "lon": -80.333333
+        },
+        "Puno": {
+            "lat": -15.0,
+            "lon": -70.0
+        },
+        "San Martin": {
+            "lat": -7.0,
+            "lon": -76.833333
+        },
+        "Tacna": {
+            "lat": -18.01386,
+            "lon": -70.2511032
+        },
+        "Tumbes": {
+            "lat": -3.833333,
+            "lon": -80.5
+        },
+        "Ucayali": {
+            "lat": -9.0,
+            "lon": -73.5
+        }
+    },
+    "conexiones": {
+        "Amazonas": [
+            "Cajamarca",
+            "San Martin",
+            "Piura",
+            "Lambayeque",
+            "Loreto",
+            "Tumbes"
+        ],
+        "Ancash": [
+            "La Libertad",
+            "Huanuco",
+            "Callao",
+            "Lima",
+            "San Martin"
+        ],
+        "Apurimac": [
+            "Cusco",
+            "Ayacucho",
+            "Huancavelica",
+            "Madre de Dios",
+            "Puno"
+        ],
+        "Arequipa": [
+            "Moquegua",
+            "Tacna",
+            "Puno",
+            "Cusco"
+        ],
+        "Ayacucho": [
+            "Huancavelica",
+            "Ica",
+            "Apurimac",
+            "Cusco",
+            "Madre de Dios"
+        ],
+        "Cajamarca": [
+            "Lambayeque",
+            "Amazonas",
+            "La Libertad",
+            "Piura",
+            "Loreto",
+            "San Martin"
+        ],
+        "Callao": [
+            "Lima",
+            "Junin",
+            "Huancavelica",
+            "Pasco",
+            "Ancash",
+            "Ica"
+        ],
+        "Cusco": [
+            "Apurimac",
+            "Ayacucho",
+            "Madre de Dios",
+            "Puno",
+            "Arequipa",
+            "Moquegua"
+        ],
+        "Huancavelica": [
+            "Ayacucho",
+            "Ica",
+            "Junin",
+            "Lima",
+            "Apurimac",
+            "Callao"
+        ],
+        "Huanuco": [
+            "Pasco",
+            "Ancash",
+            "Junin",
+            "Ucayali"
+        ],
+        "Ica": [
+            "Huancavelica",
+            "Ayacucho",
+            "Lima",
+            "Callao"
+        ],
+        "Junin": [
+            "Pasco",
+            "Huancavelica",
+            "Lima",
+            "Huanuco",
+            "Callao",
+            "Ucayali"
+        ],
+        "La Libertad": [
+            "Ancash",
+            "Cajamarca",
+            "San Martin",
+            "Lambayeque"
+        ],
+        "Lambayeque": [
+            "Cajamarca",
+            "Piura",
+            "La Libertad",
+            "Amazonas",
+            "Tumbes"
+        ],
+        "Lima": [
+            "Callao",
+            "Junin",
+            "Huancavelica",
+            "Pasco",
+            "Ancash",
+            "Ica"
+        ],
+        "Loreto": [
+            "San Martin",
+            "Amazonas",
+            "Cajamarca",
+            "Ucayali"
+        ],
+        "Madre de Dios": [
+            "Cusco",
+            "Apurimac",
+            "Puno",
+            "Ayacucho"
+        ],
+        "Moquegua": [
+            "Arequipa",
+            "Tacna",
+            "Puno",
+            "Cusco"
+        ],
+        "Pasco": [
+            "Junin",
+            "Huanuco",
+            "Ucayali",
+            "Lima",
+            "Callao"
+        ],
+        "Piura": [
+            "Tumbes",
+            "Lambayeque",
+            "Cajamarca",
+            "Amazonas"
+        ],
+        "Puno": [
+            "Moquegua",
+            "Arequipa",
+            "Cusco",
+            "Apurimac",
+            "Madre de Dios",
+            "Tacna"
+        ],
+        "San Martin": [
+            "La Libertad",
+            "Cajamarca",
+            "Amazonas",
+            "Ancash",
+            "Loreto",
+            "Ucayali"
+        ],
+        "Tacna": [
+            "Moquegua",
+            "Arequipa",
+            "Puno",
+            "Cusco"
+        ],
+        "Tumbes": [
+            "Piura",
+            "Lambayeque",
+            "Amazonas",
+            "Cajamarca"
+        ],
+        "Ucayali": [
+            "Pasco",
+            "Huanuco",
+            "Junin",
+            "San Martin",
+            "Loreto"
+        ]
+    }
+}
